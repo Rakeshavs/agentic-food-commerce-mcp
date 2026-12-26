@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+apps/**/.env
+apps/**/.env.*
+
+# Personal reference screenshots / temp audio
+*.pdf
+*.wav
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Prisma generated client cache
+apps/server/src/generated/
+
+# Coverage & eval outputs
+coverage/
+eval-results.json

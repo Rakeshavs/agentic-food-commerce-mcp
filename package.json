@@ -1,0 +1,29 @@
+{
+  "name": "twiggy-genie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Twiggy Genie — Agentic food ordering platform with Commerce API, remote MCP server, and Genie web agent",
+  "workspaces": [
+    "apps/server",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,green \"npm --workspace=apps/server run dev\" \"npm --workspace=apps/web run dev\"",
+    "dev:server": "npm --workspace=apps/server run dev",
+    "dev:web": "npm --workspace=apps/web run dev",
+    "build": "npm --workspace=apps/server run build && npm --workspace=apps/web run build",
+    "start": "npm --workspace=apps/server run start",
+    "db:generate": "npm --workspace=apps/server run db:generate",
+    "db:push": "npm --workspace=apps/server run db:push",
+    "db:seed": "npm --workspace=apps/server run db:seed",
+    "test": "vitest run",
+    "test:security": "vitest run tests/security",
+    "evals": "tsx tests/evals/run-evals.ts"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.7"
+  }
+}
