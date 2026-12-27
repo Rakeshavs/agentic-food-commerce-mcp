@@ -17,9 +17,10 @@ export function createApp() {
   const app = express();
 
   app.set('trust proxy', 1);
+  const allowedOrigin = config.corsOrigin.replace(/\/$/, '');
   app.use(
     cors({
-      origin: config.corsOrigin === '*' ? true : [config.corsOrigin, 'http://localhost:5173', 'http://localhost:3000'],
+      origin: allowedOrigin === '*' ? true : [allowedOrigin, 'http://localhost:5173', 'http://localhost:3000'],
       credentials: true,
     })
   );
