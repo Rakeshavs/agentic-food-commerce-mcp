@@ -145,10 +145,10 @@ export function attachGeminiLiveWebSocket(httpServer: HttpServer): void {
     const profile = await store.getProfile(userId);
     const user = await store.findUserById(userId);
 
-    // Connect an MCP client strictly for this authenticated user
+    // Connect an MCP client strictly for this authenticated user via local loopback (fast!)
     let mcpClient: Client | null = null;
     try {
-      const mcpUrl = new URL(`${config.publicBaseUrl}/mcp`);
+      const mcpUrl = new URL(`http://127.0.0.1:${config.port}/mcp`);
       const transport = new StreamableHTTPClientTransport(mcpUrl, {
         requestInit: { headers: { Authorization: `Bearer ${token}` } },
       });

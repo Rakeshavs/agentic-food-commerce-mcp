@@ -63,6 +63,49 @@ export async function getUserLocation(userId: string, fallbackCity?: string): Pr
   return getCityCenter(fallbackCity ?? profile?.city ?? 'Bengaluru');
 }
 
+const CATALOGUE_CACHE_TTL_MS = 60_000;
+const catalogueCache = new WeakMap<
+  object,
+  {
+    restaurants: RestaurantEntity[];
+    dishesByRest: Map<string, DishEntity[]>;
+    loadedAt: number;
+  }
+>();
+
+async function getCachedCatalogue() {
+  const store = getStore();
+  const cached = catalogueCache.get(store);
+  if (cached && Date.now() - cached.loadedAt < CATALOGUE_CACHE_TTL_MS) {
+    return cached;
+  }
+  const [restaurants, allDishes] = await Promise.all([
+    store.listRestaurants(),
+    store.listAllDishes(),
+  ]);
+  const dishesByRest = new Map<string, DishEntity[]>();
+  for (const d of allDishes) {
+    const arr = dishesByRest.get(d.restaurantId) ?? [];
+    arr.push(d);
+    dishesByRest.set(d.restaurantId, arr);
+  }
+  const entry = { restaurants, dishesByRest, loadedAt: Date.now() };
+  catalogueCache.set(store, entry);
+  return entry;
+}
+
+/** Matches multi-word queries like "veg biryani" against "Veg Dum Biryani" and strips filler words. */
+function matchesQueryTokens(queryLower: string, haystackLower: string): boolean {
+  if (!queryLower) return true;
+  if (haystackLower.includes(queryLower)) return true;
+  const tokens = queryLower
+    .split(/[\s,]+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !['the', 'for', 'and', 'with', 'near', 'me', 'some', 'best'].includes(t));
+  if (tokens.length === 0) return true;
+  return tokens.every((tok) => haystackLower.includes(tok));
+}
+
 export async function searchRestaurants(
   userId: string,
   params: SearchRestaurantsParams
@@ -80,16 +123,7 @@ export async function searchRestaurants(
   const queryLower = params.query?.trim().toLowerCase() ?? '';
   const cuisineLower = params.cuisine?.trim().toLowerCase() ?? '';
 
-  const [allRestaurants, allDishes] = await Promise.all([
-    store.listRestaurants(),
-    store.listAllDishes(),
-  ]);
-  const dishesByRest = new Map<string, DishEntity[]>();
-  for (const d of allDishes) {
-    const arr = dishesByRest.get(d.restaurantId) ?? [];
-    arr.push(d);
-    dishesByRest.set(d.restaurantId, arr);
-  }
+  const { restaurants: allRestaurants, dishesByRest } = await getCachedCatalogue();
 
   const results: SearchRestaurantResult[] = [];
 
@@ -112,11 +146,8 @@ export async function searchRestaurants(
       if (params.minSpiceLevel !== undefined && d.spiceLevel < params.minSpiceLevel) return false;
       if (params.maxSpiceLevel !== undefined && d.spiceLevel > params.maxSpiceLevel) return false;
       if (queryLower) {
-        const matchesRestaurant =
-          r.name.toLowerCase().includes(queryLower) ||
-          r.cuisine.toLowerCase().includes(queryLower);
-        const matchesDish = d.name.toLowerCase().includes(queryLower);
-        if (!matchesRestaurant && !matchesDish) return false;
+        const haystack = `${r.name} ${r.cuisine} ${d.name} ${d.vegType}`.toLowerCase();
+        if (!matchesQueryTokens(queryLower, haystack)) return false;
       }
       if (params.maxEtaMinutes !== undefined) {
         const { etaMinutes } = estimateEtaMinutes(d.prepMinutes, { lat: r.lat, lng: r.lng }, userLoc);

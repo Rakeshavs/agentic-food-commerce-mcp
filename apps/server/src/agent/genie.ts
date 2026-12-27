@@ -188,7 +188,10 @@ async function withMcpClient<T>(
   bearerToken: string,
   fn: (callTool: (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; isError: boolean }>) => Promise<T>
 ): Promise<T> {
-  const mcpUrl = new URL(`${config.publicBaseUrl}/mcp`);
+  const localBase = config.publicBaseUrl.startsWith('http://127.0.0.1:')
+    ? config.publicBaseUrl
+    : `http://127.0.0.1:${config.port}`;
+  const mcpUrl = new URL(`${localBase}/mcp`);
   const transport = new StreamableHTTPClientTransport(mcpUrl, {
     requestInit: {
       headers: {
