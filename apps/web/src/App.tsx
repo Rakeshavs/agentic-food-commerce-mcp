@@ -407,6 +407,12 @@ export function App() {
     },
     onTool: (entry) => {
       const dishes = extractDishesFromTool(entry);
+      const fallbackText =
+        dishes.length > 0
+          ? `Here are ${Math.min(4, dishes.length)} matching options for you:`
+          : entry.isError
+          ? `Sorry, blocked for safety.`
+          : '';
       setMessages((prev) => {
         const idx = prev.length - 1;
         if (idx >= 0 && prev[idx].role === 'assistant') {
@@ -414,6 +420,7 @@ export function App() {
             i === idx
               ? {
                   ...m,
+                  content: m.content || fallbackText,
                   toolTrace: [...(m.toolTrace ?? []), entry],
                   recommendedDishes:
                     dishes.length > 0 ? dishes : m.recommendedDishes ?? [],
@@ -426,7 +433,7 @@ export function App() {
           {
             id: `live_a_${Date.now()}`,
             role: 'assistant',
-            content: '',
+            content: fallbackText,
             toolTrace: [entry],
             recommendedDishes: dishes,
           },
@@ -675,7 +682,13 @@ export function App() {
             {/* Top-Right Actions + Glowing AI Bot + Hamburger Menu (≡) */}
             <div className="flex items-center gap-2 shrink-0">
               <button
-                onClick={() => setBotOpen(true)}
+                onClick={() => {
+                  setBotOpen(true);
+                  if (!geminiLive.connected && !geminiLive.connecting && token) {
+                    voice.stopLiveMode();
+                    void geminiLive.connect(token);
+                  }
+                }}
                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-[#E23744] text-white px-3.5 py-2 text-xs font-bold shadow-md hover:shadow-lg transition"
               >
                 <Sparkles className="h-3.5 w-3.5" />

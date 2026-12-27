@@ -208,11 +208,12 @@ export function GenieBotSheet({
                 </div>
               ) : (
                 <div className="max-w-[96%] text-[13px] text-slate-800 leading-relaxed whitespace-pre-wrap">
-                  {msg.content || (
-                    <span className="inline-flex items-center gap-2 text-slate-500">
-                      Ok! please wait.. <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    </span>
-                  )}
+                  {msg.content ||
+                    (streaming ? (
+                      <span className="inline-flex items-center gap-2 text-slate-500">
+                        Ok! please wait.. <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      </span>
+                    ) : null)}
                 </div>
               )}
 
