@@ -73,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!auth) throw new Error('Firebase is not configured yet (add VITE_FIREBASE_* to .env).');
     try {
       const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       const cred = await signInWithPopup(auth, provider);
       return await cred.user.getIdToken();
     } catch (err) {
