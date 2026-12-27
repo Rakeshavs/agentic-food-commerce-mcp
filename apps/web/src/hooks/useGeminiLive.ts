@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { API_BASE } from '../api';
-import type { CartView, ToolTraceEntry } from '../types';
+import type { CartView, OrderRecord, ToolTraceEntry } from '../types';
 
 interface GeminiLiveCallbacks {
   onUserTranscript?: (text: string) => void;
@@ -8,6 +8,7 @@ interface GeminiLiveCallbacks {
   onTool?: (entry: ToolTraceEntry) => void;
   onCart?: (cart: CartView) => void;
   onConfirmation?: (confirmationId: string) => void;
+  onOrderPlaced?: (order: OrderRecord) => void;
   onTurnComplete?: () => void;
   onError?: (msg: string) => void;
 }
@@ -173,6 +174,7 @@ export function useGeminiLive(callbacks: GeminiLiveCallbacks) {
               durationMs?: number;
               cart?: CartView;
               confirmationId?: string;
+              order?: OrderRecord;
             };
 
             if (msg.type === 'ready' || msg.type === 'setupComplete') {
@@ -199,6 +201,8 @@ export function useGeminiLive(callbacks: GeminiLiveCallbacks) {
               cbRef.current.onCart?.(msg.cart);
             } else if (msg.type === 'confirmation' && msg.confirmationId) {
               cbRef.current.onConfirmation?.(msg.confirmationId);
+            } else if (msg.type === 'orderPlaced' && msg.order) {
+              cbRef.current.onOrderPlaced?.(msg.order);
             } else if (msg.type === 'turnComplete') {
               cbRef.current.onTurnComplete?.();
             } else if (msg.type === 'error' && msg.message) {
@@ -230,7 +234,7 @@ export function useGeminiLive(callbacks: GeminiLiveCallbacks) {
         const captureCtx = new AudioCtx({ sampleRate: 16000 });
         captureCtxRef.current = captureCtx;
         const source = captureCtx.createMediaStreamSource(stream);
-        const processor = captureCtx.createScriptProcessor(2048, 1, 1);
+        const processor = captureCtx.createScriptProcessor(1024, 1, 1);
         processorRef.current = processor;
 
         processor.onaudioprocess = (event) => {

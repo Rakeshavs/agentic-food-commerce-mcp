@@ -442,6 +442,24 @@ export function App() {
     },
     onCart: (nextCart) => setCart(nextCart),
     onConfirmation: (cid) => setPendingConfirmId(cid),
+    onOrderPlaced: (order) => {
+      setOrders((prev) => [order, ...prev.filter((o) => o.id !== order.id)]);
+      setPendingConfirmId(null);
+      setPreview(null);
+      setCartTab('orders');
+      setBotOpen(false);
+      setCartSheetOpen(true);
+      showToast(`Order placed! Tracking ${order.restaurantName} live.`);
+    },
+    onTurnComplete: () => {
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id.startsWith('live_u_') || m.id.startsWith('live_a_')
+            ? { ...m, id: `done_${m.id}` }
+            : m
+        )
+      );
+    },
     onError: (msg) => showToast(msg),
   });
 

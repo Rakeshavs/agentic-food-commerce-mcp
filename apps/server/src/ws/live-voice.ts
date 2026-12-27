@@ -323,6 +323,9 @@ export function attachGeminiLiveWebSocket(httpServer: HttpServer): void {
               const cart = await viewCart(userId).catch(() => null);
               if (cart) safeSend({ type: 'cart', cart });
             }
+            if (fc.name === 'place_order' && !res.isError && parsed.order) {
+              safeSend({ type: 'orderPlaced', order: parsed.order });
+            }
 
             functionResponses.push({
               id: fc.id,
