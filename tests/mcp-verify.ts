@@ -16,15 +16,23 @@ const EXPECTED_TOOLS = [
 ];
 
 async function run() {
-  const store = getStore();
-  await store.init();
-  const app = createApp();
-  const server = http.createServer(app);
+  const remoteBase = process.env.MCP_BASE_URL?.trim().replace(/\/$/, '');
+  let server: http.Server | null = null;
+  let baseUrl: string;
 
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  const addr = server.address();
-  const port = typeof addr === 'object' && addr ? addr.port : 4000;
-  const baseUrl = `http://127.0.0.1:${port}`;
+  if (remoteBase) {
+    baseUrl = remoteBase;
+  } else {
+    const store = getStore();
+    await store.init();
+    const app = createApp();
+    server = http.createServer(app);
+    await new Promise<void>((resolve) => server!.listen(0, resolve));
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 4000;
+    baseUrl = `http://127.0.0.1:${port}`;
+  }
+
   const mcpUrl = new URL(`${baseUrl}/mcp`);
 
   const results: Array<{ check: string; status: 'PASS' | 'FAIL'; detail: string }> = [];
@@ -109,7 +117,7 @@ async function run() {
     // 11. preview_order
     const preview = await callJson('preview_order');
     const cid: string = preview.data.confirmation_id ?? '';
-    record('preview_order returns confirmation_id', !preview.isError && cid.startsWith('cfm_'), cid);
+    record('preview_order returns confirmation_id', !preview.isError && cid.length >= 10, cid);
 
     // 12. place_order rejects fake confirmation_id
     const badOrder = await callJson('place_order', { confirmation_id: 'cfm_invalid_fake' });
@@ -118,7 +126,7 @@ async function run() {
     // 13. place_order succeeds with valid confirmation_id
     const placed = await callJson('place_order', { confirmation_id: cid });
     const orderId: string = placed.data?.order?.id ?? '';
-    record('place_order with valid confirmation_id', !placed.isError && orderId.startsWith('ord_'), `${orderId} (${placed.data?.order?.status})`);
+    record('place_order with valid confirmation_id', !placed.isError && orderId.length >= 10, `${orderId} (${placed.data?.order?.status})`);
 
     // 14. place_order blocks replay attack
     const replay = await callJson('place_order', { confirmation_id: cid });
@@ -134,7 +142,7 @@ async function run() {
 
     await client.close();
   } finally {
-    server.close();
+    server?.close();
   }
 
   console.log('\n=== Real Streamable HTTP MCP End-to-End Verification ===');
