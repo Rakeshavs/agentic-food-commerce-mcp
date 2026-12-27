@@ -169,7 +169,10 @@ apiRouter.put('/profile', requireAuth, async (req: AuthenticatedRequest, res) =>
       preferredCuisines: z.array(z.string()).optional(),
       preferredDishes: z.array(z.string()).optional(),
       spicePreference: z.enum(['mild', 'medium', 'spicy', 'extra_spicy']).optional(),
-      preferredLanguage: z.enum(['english', 'hinglish', 'hindi']).optional(),
+      preferredLanguage: z
+        .enum(['english', 'hinglish', 'hindi'])
+        .transform((val) => (val === 'hindi' ? 'hinglish' : val))
+        .optional(),
       healthNotes: z.string().max(500).optional(),
       onboardingCompleted: z.boolean().optional(),
       defaultBudget: z.number().positive().optional(),

@@ -89,6 +89,7 @@ export function GenieBotSheet({
 }: Props) {
   const endRef = useRef<HTMLDivElement>(null);
   const [expandedTrace, setExpandedTrace] = useState<string | null>(null);
+  const [expandedDishes, setExpandedDishes] = useState<Record<string, boolean>>({});
   const [showPaymentPicker, setShowPaymentPicker] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<'wallet' | 'qr' | 'card' | 'cod'>('wallet');
   const walletBalance = profile.walletBalance ?? 0;
@@ -218,9 +219,15 @@ export function GenieBotSheet({
               )}
 
               {/* Stacked Dish Recommendation Cards (Exact Screenshot Layout!) */}
-              {msg.recommendedDishes && msg.recommendedDishes.length > 0 && (
+              {msg.recommendedDishes && msg.recommendedDishes.length > 0 && (() => {
+                const isExpanded = Boolean(expandedDishes[msg.id]);
+                const visibleDishes = isExpanded
+                  ? msg.recommendedDishes
+                  : msg.recommendedDishes.slice(0, 8);
+                const hiddenCount = msg.recommendedDishes.length - visibleDishes.length;
+                return (
                 <div className="w-full space-y-2.5 pt-0.5">
-                  {msg.recommendedDishes.slice(0, 4).map((dish) => (
+                  {visibleDishes.map((dish) => (
                     <div
                       key={dish.id}
                       className="rounded-2xl bg-white border border-slate-100 shadow-sm p-3 flex flex-col gap-2"
@@ -273,8 +280,22 @@ export function GenieBotSheet({
                       </div>
                     </div>
                   ))}
+                  {msg.recommendedDishes.length > 8 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedDishes((prev) => ({ ...prev, [msg.id]: !isExpanded }))
+                      }
+                      className="w-full rounded-xl border border-slate-200 bg-white hover:bg-slate-50 py-2 text-xs font-bold text-[#0F2A2E] transition"
+                    >
+                      {isExpanded
+                        ? 'Show fewer dishes'
+                        : `Show ${hiddenCount} more dish${hiddenCount > 1 ? 'es' : ''}`}
+                    </button>
+                  )}
                 </div>
-              )}
+                );
+              })()}
 
               {/* Safety Guardrail Alerts */}
               {msg.safetyAlerts && msg.safetyAlerts.length > 0 && (

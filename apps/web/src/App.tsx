@@ -89,7 +89,7 @@ function extractDishesFromTool(entry: ToolTraceEntry): RecommendedDishCard[] {
           rating: d.rating ?? 4.2,
           etaMinutes: d.etaMinutes ?? r.estimatedEtaMinutes ?? 25,
         });
-        if (cards.length >= 6) return cards;
+        if (cards.length >= 20) return cards;
       }
     }
   } else if (entry.tool === 'get_menu') {
@@ -125,7 +125,7 @@ function extractDishesFromTool(entry: ToolTraceEntry): RecommendedDishCard[] {
           rating: d.rating ?? 4.2,
           etaMinutes: d.etaMinutes ?? 25,
         });
-        if (cards.length >= 6) return cards;
+        if (cards.length >= 20) return cards;
       }
     }
   }
@@ -409,7 +409,7 @@ export function App() {
       const dishes = extractDishesFromTool(entry);
       const fallbackText =
         dishes.length > 0
-          ? `Here are ${Math.min(4, dishes.length)} matching options for you:`
+          ? `Here are ${dishes.length} matching options for you:`
           : entry.isError
           ? `Sorry, blocked for safety.`
           : '';

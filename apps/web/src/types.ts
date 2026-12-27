@@ -7,7 +7,7 @@ export interface UserProfile {
   preferredCuisines: string[];
   preferredDishes: string[];
   spicePreference: 'mild' | 'medium' | 'spicy' | 'extra_spicy';
-  preferredLanguage: 'english' | 'hinglish' | 'hindi';
+  preferredLanguage: 'english' | 'hinglish';
   healthNotes?: string;
   onboardingCompleted: boolean;
   defaultBudget: number;

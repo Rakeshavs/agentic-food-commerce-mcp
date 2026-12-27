@@ -186,7 +186,7 @@ export async function searchRestaurants(
       distanceKm: eta.distanceKm,
       estimatedEtaMinutes: eta.etaMinutes,
       matchingDishCount: matchingDishes.length,
-      sampleDishes: sortedDishes.slice(0, 4).map((d) => {
+      sampleDishes: sortedDishes.slice(0, 6).map((d) => {
         const dEta = estimateEtaMinutes(d.prepMinutes, { lat: r.lat, lng: r.lng }, userLoc);
         return {
           id: d.id,

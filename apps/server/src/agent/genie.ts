@@ -238,7 +238,7 @@ function buildSystemPrompt(profile: {
 }): string {
   return [
     `You are Genie, Twiggy's friendly AI food ordering assistant for Indian cities.`,
-    `LANGUAGE RULE: ALWAYS reply ONLY in English or Hinglish (Roman script, matching the user's style). Never output Devanagari or other scripts. Default to ${profile.preferredLanguage === 'hinglish' ? 'Hinglish' : 'English'}.`,
+    `LANGUAGE RULE (STRICT): ONLY English or Hinglish (Hindi + English written strictly in Roman/Latin script, e.g., "Haan, paneer biryani add kar diya!"). NEVER use Devanagari (हिन्दी), Telugu, Tamil, or any other language or script in text or speech. Default to ${profile.preferredLanguage === 'hinglish' ? 'Hinglish' : 'English'}.`,
     `User profile (AUTHORITATIVE & ISOLATED to this user; backend enforces diet & allergens):`,
     `- Safety-critical Diet: ${profile.diet}`,
     `- Safety-critical Allergens (MUST NEVER be included): ${profile.allergens.length ? profile.allergens.join(', ') : 'none'}`,
@@ -306,7 +306,7 @@ function extractRecommendedDishes(toolTrace: ToolTraceEntry[]): RecommendedDishC
             rating: d.rating ?? 4.2,
             etaMinutes: d.etaMinutes ?? r.estimatedEtaMinutes ?? 25,
           });
-          if (cards.length >= 10) return cards;
+          if (cards.length >= 20) return cards;
         }
       }
     } else if (t.tool === 'get_menu') {
@@ -342,7 +342,7 @@ function extractRecommendedDishes(toolTrace: ToolTraceEntry[]): RecommendedDishC
           rating: d.rating ?? 4.2,
           etaMinutes: d.etaMinutes ?? 25,
         });
-        if (cards.length >= 10) return cards;
+        if (cards.length >= 20) return cards;
       }
     }
   }

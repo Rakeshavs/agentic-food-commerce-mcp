@@ -52,7 +52,7 @@ export function OnboardingModal({ initial, userName, onSave, onSkip }: Props) {
     initial.spicePreference || 'medium'
   );
   const [preferredLanguage, setPreferredLanguage] = useState<UserProfile['preferredLanguage']>(
-    initial.preferredLanguage || 'english'
+    initial.preferredLanguage === 'hinglish' ? 'hinglish' : 'english'
   );
   const [healthNotes, setHealthNotes] = useState(initial.healthNotes || '');
   const [saving, setSaving] = useState(false);
@@ -216,8 +216,7 @@ export function OnboardingModal({ initial, userName, onSave, onSkip }: Props) {
                 className="mt-2 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-900"
               >
                 <option value="english">English</option>
-                <option value="hinglish">Hinglish</option>
-                <option value="hindi">Hindi</option>
+                <option value="hinglish">Hinglish (Roman script)</option>
               </select>
             </div>
           </div>

@@ -169,7 +169,7 @@ voiceAuthRouter.post('/voice/transcribe', async (req, res) => {
             role: 'user',
             parts: [
               {
-                text: 'Transcribe the spoken food-ordering audio accurately into plain text. It may be in English, Hindi, or Hinglish. Output ONLY the exact transcript text with no quotes, labels, or commentary. If the audio is silent or unintelligible, return an empty string.',
+                text: 'Transcribe the spoken food-ordering audio accurately into plain text in ONLY English or Hinglish (Hindi words transliterated strictly in Roman/Latin script, e.g. "fast", "mujhe veg biryani chahiye"). NEVER output Devanagari or any other script. Output ONLY the exact transcript text with no quotes, labels, or commentary. If the audio is silent or unintelligible, return an empty string.',
               },
               {
                 inlineData: {
