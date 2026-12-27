@@ -89,6 +89,7 @@ export interface IDataStore {
   listRestaurants(): Promise<RestaurantEntity[]>;
   getRestaurantById(id: string): Promise<RestaurantEntity | null>;
   listDishesByRestaurant(restaurantId: string): Promise<DishEntity[]>;
+  listAllDishes(): Promise<DishEntity[]>;
   getDishById(id: string): Promise<DishEntity | null>;
 
   // Cart (per-user isolated)

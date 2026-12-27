@@ -80,7 +80,17 @@ export async function searchRestaurants(
   const queryLower = params.query?.trim().toLowerCase() ?? '';
   const cuisineLower = params.cuisine?.trim().toLowerCase() ?? '';
 
-  const allRestaurants = await store.listRestaurants();
+  const [allRestaurants, allDishes] = await Promise.all([
+    store.listRestaurants(),
+    store.listAllDishes(),
+  ]);
+  const dishesByRest = new Map<string, DishEntity[]>();
+  for (const d of allDishes) {
+    const arr = dishesByRest.get(d.restaurantId) ?? [];
+    arr.push(d);
+    dishesByRest.set(d.restaurantId, arr);
+  }
+
   const results: SearchRestaurantResult[] = [];
 
   for (const r of allRestaurants) {
@@ -89,7 +99,7 @@ export async function searchRestaurants(
     if (cuisineLower && !r.cuisine.toLowerCase().includes(cuisineLower)) continue;
     if (params.minRating !== undefined && r.rating < params.minRating) continue;
 
-    const dishes = await store.listDishesByRestaurant(r.id);
+    const dishes = dishesByRest.get(r.id) ?? [];
     const sanitized = sanitizeRestaurantText(r.description);
 
     const matchingDishes = dishes.filter((d) => {

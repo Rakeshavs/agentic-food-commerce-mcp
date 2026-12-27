@@ -182,6 +182,12 @@ export class PrismaStore implements IDataStore {
     }) as Promise<DishEntity[]>;
   }
 
+  async listAllDishes(): Promise<DishEntity[]> {
+    return this.prisma.dish.findMany({
+      orderBy: { id: 'asc' },
+    }) as Promise<DishEntity[]>;
+  }
+
   async getDishById(id: string): Promise<DishEntity | null> {
     return this.prisma.dish.findUnique({ where: { id } }) as Promise<DishEntity | null>;
   }

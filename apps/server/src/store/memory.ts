@@ -284,6 +284,10 @@ export class MemoryStore implements IDataStore {
     return [...(this.dishesByRestaurant.get(restaurantId) ?? [])];
   }
 
+  async listAllDishes(): Promise<DishEntity[]> {
+    return [...this.dishes.values()];
+  }
+
   async getDishById(id: string): Promise<DishEntity | null> {
     return this.dishes.get(id) ?? null;
   }
