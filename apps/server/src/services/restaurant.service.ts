@@ -146,8 +146,10 @@ export async function searchRestaurants(
       if (params.minSpiceLevel !== undefined && d.spiceLevel < params.minSpiceLevel) return false;
       if (params.maxSpiceLevel !== undefined && d.spiceLevel > params.maxSpiceLevel) return false;
       if (queryLower) {
-        const haystack = `${r.name} ${r.cuisine} ${d.name} ${d.vegType}`.toLowerCase();
-        if (!matchesQueryTokens(queryLower, haystack)) return false;
+        const dishText = `${d.name} ${d.vegType}`.toLowerCase();
+        const restMatchesExact =
+          r.name.toLowerCase().includes(queryLower) || r.cuisine.toLowerCase().includes(queryLower);
+        if (!matchesQueryTokens(queryLower, dishText) && !restMatchesExact) return false;
       }
       if (params.maxEtaMinutes !== undefined) {
         const { etaMinutes } = estimateEtaMinutes(d.prepMinutes, { lat: r.lat, lng: r.lng }, userLoc);
@@ -161,7 +163,14 @@ export async function searchRestaurants(
     const minPrep = Math.min(...matchingDishes.map((d) => d.prepMinutes));
     const eta = estimateEtaMinutes(minPrep, { lat: r.lat, lng: r.lng }, userLoc);
 
-    const sortedDishes = [...matchingDishes].sort((a, b) => b.rating - a.rating || a.price - b.price);
+    const sortedDishes = [...matchingDishes].sort((a, b) => {
+      if (queryLower) {
+        const aExact = a.name.toLowerCase().includes(queryLower.split(/\s+/)[0]) ? 1 : 0;
+        const bExact = b.name.toLowerCase().includes(queryLower.split(/\s+/)[0]) ? 1 : 0;
+        if (bExact !== aExact) return bExact - aExact;
+      }
+      return b.rating - a.rating || a.price - b.price;
+    });
 
     results.push({
       id: r.id,
